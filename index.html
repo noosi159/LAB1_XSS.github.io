@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <title>LAB 1 - XSS Prevention</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: #f7f9fb;
+      margin: 0;
+      padding: 0;
+    }
+
+    .container {
+      max-width: 800px;
+      margin: 40px auto;
+      background: #fff;
+      padding: 30px;
+      border-radius: 10px;
+      box-shadow: 0 8px 16px rgba(0,0,0,0.1);
+    }
+
+    h1 {
+      text-align: center;
+      color: #333;
+      margin-bottom: 20px;
+    }
+
+    textarea {
+      width: 100%;
+      height: 100px;
+      padding: 12px;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      font-size: 16px;
+      box-sizing: border-box;
+      resize: vertical;
+    }
+
+    .button-group {
+      text-align: center;
+      margin-top: 20px;
+    }
+
+    button {
+      background-color: #4a90e2;
+      color: white;
+      border: none;
+      padding: 12px 20px;
+      margin: 5px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 16px;
+      transition: background 0.3s ease;
+    }
+
+    button:hover {
+      background-color: #357abd;
+    }
+
+    .comment-box {
+      margin-top: 30px;
+      padding: 20px;
+      background: #f1f1f1;
+      border-radius: 10px;
+      border: 1px solid #ccc;
+    }
+
+    .example-box {
+      margin-top: 30px;
+      padding: 20px;
+      background: #fff5d1;
+      border-left: 5px solid #f1b600;
+      border-radius: 8px;
+    }
+
+    .example-box pre {
+      background: #fff;
+      padding: 10px;
+      border: 1px solid #ccc;
+      overflow-x: auto;
+      border-radius: 5px;
+      white-space: pre-wrap;
+      font-family: monospace;
+    }
+
+    .label {
+      font-weight: bold;
+      margin-bottom: 8px;
+      display: block;
+    }
+
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <h1>LAB 1 - XSS </h1>
+
+    <label for="commentInput" class="label">ใส่ความคิดเห็นของคุณ:</label>
+    <textarea id="commentInput" placeholder="ใส่ &lt;script&gt;alert('XSS Attack!')&lt;/script&gt; หรือ payload อื่น ๆ..."></textarea>
+
+    <div class="button-group">
+      <button onclick="submitUnprotected()">ไม่มีการป้องกัน</button>
+      <button onclick="submitProtected()">มีการป้องกัน</button>
+      <button onclick="showExamples()">ตัวอย่างเพื่อทดสอบ</button>
+    </div>
+
+    <div class="comment-box" id="output">
+      <strong>ผลลัพธ์จะแสดงที่นี่...</strong>
+    </div>
+
+    <div class="example-box" id="exampleBox" style="display: none;">
+      <h3>🔎 ตัวอย่าง Payload สำหรับทดสอบ:</h3>
+      <p>ลองใส่ XSS payload ต่อไปนี้ในช่องความคิดเห็น:</p>
+      <pre>
+&lt;script&gt;alert('XSS Attack!')&lt;/script&gt;
+&lt;img src=x onerror=alert('XSS')&gt;
+      </pre>
+    </div>
+  </div>
+
+  <script>
+    function submitUnprotected() {
+      const input = document.getElementById('commentInput').value;
+      document.getElementById('output').innerHTML =
+        "<strong>ความคิดเห็น:</strong><br>" + input;
+    }
+
+    function submitProtected() {
+      const input = document.getElementById('commentInput').value;
+      const escaped = input
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#x27;");
+      document.getElementById('output').innerHTML =
+        "<strong>ความคิดเห็น (ป้องกันแล้ว):</strong><br>" + escaped;
+    }
+
+    function showExamples() {
+      const box = document.getElementById('exampleBox');
+      box.style.display = box.style.display === "none" ? "block" : "none";
+    }
+  </script>
+
+</body>
+</html>
